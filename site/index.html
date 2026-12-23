@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis juegos de Steam</title>
+<meta name="claude:search" content="Catálogo de juegos de Steam para elegir a qué jugar con amigos: la biblioteca propia más juegos cooperativos populares que no están en ella. Se filtra por jugar de a 2 o de a 3, por cómo se juega (online cooperativo, pantalla dividida, cooperativo local, LAN, Remote Play Together, online con otros jugadores), por si está en la biblioteca, género y nombre. Grilla oscura de tarjetas con carátula, cantidad de jugadores, descripción y precio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f3ee,#121418);--panel:light-dark(#ffffff,#1b1e24);--line:light-dark(#e2ddd2,#2a2e36);
+--ink:light-dark(#16181c,#f1eee8);--soft:light-dark(#5d6068,#a3a7b0);
+--acc:light-dark(#d9411f,#ff6a45);--acc-ink:#fff;--sup:light-dark(#1f6f78,#5ec4cc);--warn:light-dark(#8a5a00,#f3b54a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+header{padding-top:clamp(24px,4vw,48px);padding-bottom:20px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:center}
+h1{font-size:clamp(34px,5vw,52px)}
+.lead{color:var(--soft);margin:12px 0 20px;max-width:54ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px}
+.stat b{display:block;font:700 clamp(26px,3.4vw,36px)/1 Sora,sans-serif}
+.stat span{color:var(--soft);font-size:14px}
+.stat.hot b{color:var(--acc)}
+.mosaic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;transform:rotate(-2deg)}
+.art{background-size:800% 600%;background-repeat:no-repeat;background-color:var(--line)}
+.mosaic .art{border-radius:8px;aspect-ratio:320/150;width:100%;box-shadow:0 6px 18px rgb(0 0 0/.25)}
+.mosaic .art:nth-child(3n+2){transform:translateY(14px)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.mosaic{order:-1}}
+
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:12px;padding-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+.lbl{font-size:13px;color:var(--soft);width:7.5em;flex:none}
+@media(max-width:600px){.lbl{width:100%}}
+input[type=search],select{font:16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px}
+input[type=search]{flex:1 1 220px}
+select{flex:0 1 auto;max-width:100%}
+.chip{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.big{border-color:var(--acc);color:var(--acc);font-weight:600;min-height:44px;padding:0 18px}
+.chip.big[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.count{color:var(--soft);font-size:14px;margin-left:auto}
+.link{background:none;border:0;color:var(--sup);font:500 15px Inter,sans-serif;cursor:pointer;min-height:40px;padding:0 6px}
+.more-f{display:none}
+.bar.open .more-f{display:flex}
+@media(min-width:900px){.more-f{display:flex}#toggle{display:none}}
+
+main{padding-top:20px;padding-bottom:48px}
+.note{color:var(--soft);font-size:14px;margin:0 0 16px;max-width:90ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.cover{position:relative;aspect-ratio:320/150}
+.cover .art{position:absolute;inset:0}
+.flag,.own{position:absolute;top:8px;font:600 13px Inter,sans-serif;padding:3px 9px;border-radius:999px}
+.flag{left:8px;background:var(--acc);color:var(--acc-ink)}
+.own{right:8px;background:rgb(0 0 0/.78);color:#fff;display:flex;gap:6px;align-items:center}
+.own s{opacity:.7;font-weight:500}
+.own .off{background:#4c8a1e;color:#fff;border-radius:4px;padding:0 5px}
+.mine{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;font:600 13px Inter,sans-serif;padding:3px 9px 3px 7px;border-radius:999px;color:#fff;box-shadow:0 1px 4px rgb(0 0 0/.35)}
+.mine svg{width:14px;height:14px;flex:none}
+.mine.inst{background:#1e8a4c}
+.mine.lib{background:#3460c9}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:17px;line-height:1.25}
+.meta{color:var(--soft);font-size:13px}
+.np{font-size:14px;font-weight:600}
+.desc{font-size:14px;line-height:1.45;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:13px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--sup) 14%,transparent)}
+.tag.pub{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);font-weight:600}
+.rec{font-size:14px;line-height:1.4;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent);border-left:3px solid var(--acc)}
+.rec b{color:var(--acc)}
+.card.is-rec{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.links{display:flex;gap:14px;margin-top:auto;padding-top:4px;font-size:14px;font-weight:600}
+.links a{color:var(--sup);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.links a:hover{text-decoration:underline}
+.more{display:block;margin:28px auto 0;font:600 16px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:12px;min-height:48px;padding:0 28px;cursor:pointer}
+.empty{padding:48px 0;text-align:center;color:var(--soft)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 24px;margin:0;padding:0;list-style:none}
+.legend b{display:block}
+.legend span{color:var(--soft);font-size:14px}
+footer{padding-top:28px;padding-bottom:36px;border-top:1px solid var(--line)}
+footer h2{font:600 20px Sora,sans-serif;margin:0 0 14px}
+footer p{color:var(--soft);font-size:13px;margin:18px 0 0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Mis juegos de Steam</h1>
+    <p class="lead">Mi biblioteca y otros juegos cooperativos populares, para elegir a qué jugar con amigos. Elegí cuántos son y cómo quieren jugar.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="mosaic" id="mosaic" aria-hidden="true"></div>
+</div></header>
+
+<div class="bar band" id="bar"><div class="wrap">
+  <div class="row">
+    <input type="search" id="q" placeholder="Buscar un juego" aria-label="Buscar un juego">
+    <select id="genre" aria-label="Género"><option value="">Todos los géneros</option></select>
+    <select id="sort" aria-label="Ordenar">
+      <option value="rec">Recomendados primero</option>
+      <option value="name">Ordenar por nombre</option>
+      <option value="pop">Más populares</option>
+      <option value="hours">Más jugados por mí</option>
+      <option value="mc">Mejor puntaje Metacritic</option>
+      <option value="year">Más nuevos</option>
+      <option value="cheap">Más baratos</option>
+    </select>
+  </div>
+  <div class="row">
+    <span class="lbl">¿Cuántos son?</span>
+    <button class="chip big" id="f-d2" aria-pressed="false">Jugar de a 2</button>
+    <button class="chip big" id="f-d3" aria-pressed="false">Jugar de a 3</button>
+    <button class="chip big" id="f-rec" aria-pressed="false">★ Recomendados</button>
+    <button class="link" id="toggle" aria-expanded="false">Más filtros</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="row more-f">
+    <span class="lbl">Cómo se juega</span>
+    <button class="chip" id="f-oc" aria-pressed="false">Online cooperativo</button>
+    <button class="chip" id="f-ss" aria-pressed="false">Pantalla dividida</button>
+    <button class="chip" id="f-lc" aria-pressed="false">Cooperativo local</button>
+    <button class="chip" id="f-lan" aria-pressed="false">LAN</button>
+    <button class="chip" id="f-rp" aria-pressed="false">Remote Play Together</button>
+    <button class="chip" id="f-pub" aria-pressed="false">Online con otros jugadores</button>
+    <button class="chip" id="f-priv" aria-pressed="false">Solo entre amigos</button>
+  </div>
+  <div class="row more-f">
+    <span class="lbl">Biblioteca</span>
+    <select id="own" aria-label="Biblioteca">
+      <option value="">Todos los juegos</option>
+      <option value="si">Los que tengo</option>
+      <option value="no">Los que no tengo</option>
+    </select>
+    <button class="chip" id="f-in" aria-pressed="false">Instalados</button>
+    <button class="chip" id="f-np" aria-pressed="false">Sin jugar</button>
+    <button class="chip" id="f-free" aria-pressed="false">Gratis</button>
+    <button class="link" id="clear">Limpiar filtros</button>
+  </div>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <p class="note" id="note">Cargando los juegos…</p>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" hidden>Mostrar más</button>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <h2>Qué significa cada etiqueta</h2>
+  <ul class="legend">
+    <li><b>★ Recomendado</b><span>Elegidos para jugar de a 2 o de a 3, con el motivo en la tarjeta.</span></li>
+    <li><b>Precios</b><span>En dólares, de la tienda de Steam Argentina el 23/12/2026, con el descuento de ese día si había.</span></li>
+    <li><b>Instalado / En mi biblioteca</b><span>Verde: lo tengo instalado. Azul: lo tengo pero no instalado.</span></li>
+    <li><b>Online cooperativo</b><span>Cada uno en su casa y su PC, en el mismo equipo.</span></li>
+    <li><b>Pantalla dividida</b><span>En la misma pantalla, partida en dos o compartida.</span></li>
+    <li><b>Cooperativo local</b><span>Juntos en la misma PC o consola, con dos joysticks.</span></li>
+    <li><b>LAN</b><span>Varias PC en la misma red de la casa.</span></li>
+    <li><b>Remote Play Together</b><span>Un juego local que Steam transmite por internet: alcanza con que uno lo tenga.</span></li>
+    <li><b>Online con otros jugadores</b><span>MMO o partidas con desconocidos: juegan juntos en el mismo grupo, pero hay más gente.</span></li>
+  </ul>
+  <p>Modos y descripciones de la tienda de Steam; cantidad de jugadores de PCGamingWiki, cuando la tiene. Datos del 23/12/2026. Los juegos que no tengo son los cooperativos y MMO más vendidos con buenas reseñas. Confirmá la cantidad de jugadores en la ficha antes de comprar.</p>
+</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAGE = 48;
+const CH = {d2:'f-d2', d3:'f-d3', rec:'f-rec', oc:'f-oc', ss:'f-ss', lc:'f-lc', lan:'f-lan', rp:'f-rp', pub:'f-pub', priv:'f-priv', in:'f-in', np:'f-np', free:'f-free'};
+const TAGS = [['oc','Online cooperativo'],['ss','Pantalla dividida'],['lc','Cooperativo local'],['lan','LAN'],['rp','Remote Play Together'],['pub','Online con otros jugadores'],['sp','Un jugador']];
+let all = [], shown = PAGE, st = {q:'', genre:'', sort:'rec', own:'', on:{}};
+try { const s = JSON.parse(localStorage.getItem('steam-filtros-v3') || '{}'); Object.assign(st, s); st.on = s.on || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem('steam-filtros-v3', JSON.stringify(st)); } catch (e) {} };
+
+const pass = g => {
+  const o = st.on;
+  if (o.d2 && !g.d2) return false;
+  if (o.d3 && !g.d3) return false;
+  if (o.rec && !g.r) return false;
+  for (const k of ['oc','ss','lc','lan','rp','pub']) if (o[k] && !g.t.includes(k)) return false;
+  if (o.priv && g.t.includes('pub') && !g.t.some(k => ['oc','ss','lc','lan','rp'].includes(k))) return false;
+  if (st.own === 'si' && !g.own) return false;
+  if (st.own === 'no' && g.own) return false;
+  if (o.in && !g.inst) return false;
+  if (o.np && (!g.own || g.h > 0)) return false;
+  if (o.free && g.p !== 'Gratis') return false;
+  if (st.genre && !g.g.includes(st.genre)) return false;
+  if (st.q && !g.n.toLowerCase().includes(st.q.toLowerCase())) return false;
+  return true;
+};
+const sorters = {
+  rec: (a, b) => (a.rk || 999) - (b.rk || 999) || (b.rc || b.h * 50 || 0) - (a.rc || a.h * 50 || 0),
+  name: (a, b) => a.n.localeCompare(b.n, 'es'),
+  pop: (a, b) => (b.rc || b.h * 50 || 0) - (a.rc || a.h * 50 || 0),
+  hours: (a, b) => b.h - a.h || a.n.localeCompare(b.n, 'es'),
+  mc: (a, b) => (b.mc || 0) - (a.mc || 0),
+  year: (a, b) => (b.yr || 0) - (a.yr || 0),
+  cheap: (a, b) => cost(a) - cost(b) || a.n.localeCompare(b.n, 'es')
+};
+const art = g => { const [s, i] = g.s; return `<div class="art" style="background-image:url(sheets/s${s}.webp);background-position:${(i % 8) / 7 * 100}% ${Math.floor(i / 8) / 5 * 100}%"></div>`; };
+const players = np => {
+  const p = [];
+  if (np.onl) p.push(`${np.onl} online`);
+  if (np.loc) p.push(`${np.loc} en la misma PC`);
+  if (np.lan) p.push(`${np.lan} por LAN`);
+  return p.length ? 'Hasta ' + p.join(' · ') : '';
+};
+const cost = g => g.p === 'Gratis' ? 0 : g.p ? g.p.f : 1e9;
+const usd = v => 'US$ ' + v.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const priceTag = p => p === 'Gratis' ? 'Gratis' : p ? (p.d ? `<span class="off" title="Antes ${usd(p.i)}">−${p.d}%</span>` : '') + usd(p.f) : 'Sin precio';
+const ICO = {
+  inst: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lib: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h3v11H3zM7 2.5h3v11H7zM11.2 3.2l2.6-.7 2 10.4-2.6.7z" fill="currentColor" transform="scale(.9) translate(.5 .6)"/></svg>'
+};
+const mine = g => g.own ? `<span class="mine ${g.inst ? 'inst' : 'lib'}">${g.inst ? ICO.inst + 'Instalado' : ICO.lib + 'En mi biblioteca'}</span>` : '';
+const flag = g => g.d2 && g.d3 ? 'De a 2 y de a 3' : g.d2 ? 'Solo de a 2' : g.d3 ? 'De a 3' : '';
+const card = g => {
+  const meta = [g.yr, g.g.slice(0, 2).join(' · '), g.own ? (g.h == null ? '' : g.h >= 1 ? `${g.h.toLocaleString('es-AR')} h jugadas` : g.h > 0 ? 'menos de 1 h' : 'sin jugar') : (g.rv ? `${g.rv}% reseñas positivas` : ''), g.mc ? 'Metacritic ' + g.mc : ''].filter(Boolean).join(' — ');
+  return `<article class="card${g.r ? ' is-rec' : ''}">
+  <div class="cover">${art(g)}${flag(g) ? `<span class="flag">${flag(g)}</span>` : ''}<span class="own">${priceTag(g.p)}</span>${mine(g)}</div>
+  <div class="body">
+    <h3>${esc(g.n)}</h3>
+    <div class="meta">${esc(meta)}</div>
+    ${players(g.np) ? `<div class="np">${esc(players(g.np))}</div>` : ''}
+    ${g.r ? `<div class="rec"><b>★ Recomendado.</b> ${esc(g.r)}</div>` : ''}
+    ${g.d ? `<p class="desc">${esc(g.d)}</p>` : ''}
+    <div class="tags">${TAGS.filter(([k]) => g.t.includes(k)).map(([k, l]) => `<span class="tag${k === 'pub' ? ' pub' : ''}">${l}</span>`).join('')}</div>
+    <div class="links"><a href="https://store.steampowered.com/app/${g.id}" target="_blank" rel="noopener">Ver en Steam</a>${g.w ? `<a href="${esc(g.w)}" target="_blank" rel="noopener">Sitio oficial</a>` : ''}</div>
+  </div></article>`;
+};
+
+const render = () => {
+  const list = all.filter(pass).sort(sorters[st.sort] || sorters.name);
+  $('count').textContent = `${list.length} de ${all.length}`;
+  $('grid').innerHTML = list.length ? list.slice(0, shown).map(card).join('') : '<p class="empty">Ningún juego cumple todos los filtros. Probá sacando alguno.</p>';
+  const n = st.on.d3 ? 'tres' : st.on.d2 ? 'dos' : '';
+  $('note').textContent = n ? `Juegos para jugar de a ${n}: cooperativo online, pantalla dividida, local, LAN o por Remote Play Together (alcanza con que uno lo tenga). Los marcados «Online con otros jugadores» se juegan juntos pero con más gente en el mundo o la partida; para dejarlos afuera tocá «Solo entre amigos».` : '';
+  $('note').hidden = !n;
+  $('more').hidden = list.length <= shown;
+  $('more').textContent = `Mostrar más (${list.length - shown} restantes)`;
+  for (const [k, id] of Object.entries(CH)) $(id).setAttribute('aria-pressed', !!st.on[k]);
+  save();
+};
+const reset = () => { shown = PAGE; render(); };
+
+$('q').addEventListener('input', e => { st.q = e.target.value; reset(); });
+$('genre').addEventListener('change', e => { st.genre = e.target.value; reset(); });
+$('sort').addEventListener('change', e => { st.sort = e.target.value; reset(); });
+$('own').addEventListener('change', e => { st.own = e.target.value; reset(); });
+for (const [k, id] of Object.entries(CH)) $(id).addEventListener('click', () => { st.on[k] = !st.on[k]; reset(); });
+$('clear').addEventListener('click', () => { st = {q:'', genre:'', sort:st.sort, own:'', on:{}}; $('q').value = ''; $('genre').value = ''; $('own').value = ''; reset(); });
+$('more').addEventListener('click', () => { shown += PAGE; render(); });
+$('toggle').addEventListener('click', e => { const o = $('bar').classList.toggle('open'); e.target.setAttribute('aria-expanded', o); e.target.textContent = o ? 'Menos filtros' : 'Más filtros'; });
+
+fetch('games.json').then(r => r.json()).then(data => {
+  all = data;
+  const genres = [...new Set(all.flatMap(g => g.g))].sort((a, b) => a.localeCompare(b, 'es'));
+  $('genre').insertAdjacentHTML('beforeend', genres.map(g => `<option>${esc(g)}</option>`).join(''));
+  if (!all.some(g => 'h' in g)) {  // copia pública: sin horas jugadas
+    $('f-np').remove(); delete CH.np; st.on.np = false;
+    $('sort').querySelector('[value=hours]').remove(); if (st.sort === 'hours') st.sort = 'rec';
+  }
+  $('q').value = st.q; $('genre').value = st.genre; $('sort').value = st.sort; $('own').value = st.own;
+  const mine = all.filter(g => g.own);
+  $('stats').innerHTML = [
+    [mine.length, 'juegos míos'], [all.length - mine.length, 'cooperativos para descubrir'],
+    [all.filter(g => g.d2).length, 'para jugar de a 2', 'hot'], [all.filter(g => g.d3).length, 'para jugar de a 3', 'hot']
+  ].map(([v, l, c]) => `<div class="stat ${c || ''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('mosaic').innerHTML = [...mine].sort((a, b) => (a.top || 99) - (b.top || 99) || (b.h || 0) - (a.h || 0)).slice(0, 9).map(art).join('');
+  render();
+}).catch(() => { $('note').textContent = 'No se pudo cargar la lista de juegos.'; });
+}
+</script>
+</body>
+</html>
